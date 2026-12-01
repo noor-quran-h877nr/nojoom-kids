@@ -50,27 +50,32 @@ const STICKER_EVERY = 8;
 
 /* ---------- audio ---------- */
 const A = { ctx: null, bufs: {}, ready: false, token: 0, loading: null };
-const SPR = { ar: 'snd-ar.mp3', names: 'snd-names.mp3', en: 'snd-en.mp3', dua: 'snd-dua.mp3' };
-function sprOf(id) { return id.startsWith('n:') ? 'names' : /^(el|ew|ep):/.test(id) ? 'en' : /^(d|st):/.test(id) ? 'dua' : 'ar'; }
+const SPR = { ar: 'snd-ar.mp3', names: 'snd-names.mp3', en: 'snd-en.mp3', dua: 'snd-dua.mp3', gm: 'snd-gm.mp3' };
+const SPRG = { nb: 'snd-nb.mp3', ng: 'snd-ng.mp3' };
+function sprOf(id) { return id.startsWith('sb:') ? 'nb' : id.startsWith('sg:') ? 'ng' : id.startsWith('n:') ? 'names' : /^(el|ew|ep):/.test(id) ? 'en' : /^(d|st):/.test(id) ? 'dua' : 'ar'; }
 function ctx() {
   if (!A.ctx) { try { A.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { } }
   if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
   return A.ctx;
 }
+function loadOne(k, f) {
+  const c = ctx(); A.pend = A.pend || {}; if (!c || A.bufs[k]) return Promise.resolve(); if (A.pend[k]) return A.pend[k];
+  return A.pend[k] = (async () => {
+    try { const r = await fetch(f); if (!r.ok) return; const ab = await r.arrayBuffer(); A.bufs[k] = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej)); }
+    catch (e) { console.warn('audio', k, e); }
+  })();
+}
 function loadAudio() {
-  if (A.loading) return A.loading;
   const c = ctx(); if (!c) return Promise.resolve();
-  A.loading = Promise.all(Object.entries(SPR).map(async ([k, f]) => {
-    try {
-      const r = await fetch(f); const ab = await r.arrayBuffer();
-      A.bufs[k] = await new Promise((res, rej) => c.decodeAudioData(ab, res, rej));
-    } catch (e) { console.warn('audio', k, e); }
-  })).then(() => { A.ready = true; });
+  const p = P(), gk = p ? (p.g === 'f' ? 'ng' : 'nb') : null;
+  const jobs = Object.entries(SPR).map(([k, f]) => loadOne(k, f));
+  if (gk) jobs.push(loadOne(gk, SPRG[gk]));
+  A.loading = Promise.all(jobs).then(() => { A.ready = true; });
   return A.loading;
 }
 addEventListener('pointerdown', () => { ctx(); loadAudio(); }, { once: false });
-function clip(id) { const m = D.man && D.man[sprOf(id)]; const b = A.bufs[sprOf(id)]; return m && b && m[id] ? { b, s: m[id][0], d: m[id][1] } : null; }
-function hasClip(id) { return !!(D.man && D.man[sprOf(id)] && D.man[sprOf(id)][id]); }
+function clip(id) { const gm = D.man && D.man.gm && D.man.gm[id]; if (gm && A.bufs.gm) return { b: A.bufs.gm, s: gm[0], d: gm[1] }; const m = D.man && D.man[sprOf(id)]; const b = A.bufs[sprOf(id)]; return m && b && m[id] ? { b, s: m[id][0], d: m[id][1] } : null; }
+function hasClip(id) { if (D.man && D.man.gm && D.man.gm[id]) return true; return !!(D.man && D.man[sprOf(id)] && D.man[sprOf(id)][id]); }
 /* say(['ln:ب', 300, 'w:بطة']) plays clips in order; resolves when done; a new say() cancels the old one */
 async function say(seq, o = {}) {
   if (S.mute) return;
@@ -125,14 +130,20 @@ function nameClip(name) {
   const key = D.nmap && D.nmap[k];
   return key ? 'n:' + key : null;
 }
+function sline(kind) {
+  const p = P(); if (!p) return null; const g = p.g === 'f' ? 'f' : 'm', nm = D.nmap && D.nmap[norm(p.name)];
+  if (!nm || (D[g === 'f' ? 'girls' : 'boys'] || []).indexOf(nm) < 0) return null;
+  const id = 's' + (g === 'f' ? 'g' : 'b') + ':' + nm + ':' + kind; return hasClip(id) ? id : null;
+}
 function praiseSeq(kind) {
   const p = P(); if (!p) return [];
+  const sl = kind === 'ok' ? sline(['ok0', 'ok1'][rnd(2)]) : kind === 'retry' ? sline('rt') : null; if (sl) return [sl];
   const g = p.g === 'f' ? 'f' : 'm', nc = nameClip(p.name);
   const base = kind === 'ok' ? 'p' + g + rnd(6) : kind === 'retry' ? 'r' + g + rnd(2) : null;
   if (!base) return [];
   return nc ? [base, nc] : [base, kind === 'ok' ? 'ph:g_' + g : 'ph:g_' + g];
 }
-const hi = p => nameClip(p.name) ? ['ph:welcome', nameClip(p.name)] : ['ph:welcome', 'ph:g_' + (p.g === 'f' ? 'f' : 'm')];
+const hi = p => sline('wel') ? [sline('wel')] : nameClip(p.name) ? ['ph:welcome', nameClip(p.name)] : ['ph:welcome', 'ph:g_' + (p.g === 'f' ? 'f' : 'm')];
 
 /* ---------- effects ---------- */
 let fxc, fxx, parts = [], fxOn = false;
