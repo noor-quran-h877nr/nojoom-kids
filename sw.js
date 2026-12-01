@@ -3,7 +3,7 @@
    - big mp3 sprites: downloaded once, kept in cache, re-checked with ETag (only re-downloaded if changed) */
 const V = 'nj-app-v3', M = 'nj-media-v1';
 const MP3 = ['snd-ar.mp3','snd-names.mp3','snd-en.mp3','snd-dua.mp3','snd-gm.mp3','2-snd-g3.mp3','4-snd-g2.mp3','5-snd-g2b.mp3','6-snd-g2g.mp3','snd-nb.mp3','snd-ng.mp3'];
-const CORE = ['./','index.html','style.css','core.js','arabic.js','math.js','english.js','quran.js','games.js','extra.js','1-fix.js','main.js','data.json','quran.json','manifest.json','icon.svg','icon-192.png','icon-512.png'];
+const CORE = ['./','index.html','style.css','core.js','arabic.js','math.js','english.js','quran.js','games.js','extra.js','1-fix.js','main.js','data.json','quran.json','manifest.json','icon.svg'];
 const inflight = new Map(), checked = new Set();
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => e.waitUntil(
@@ -60,7 +60,7 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const u = new URL(req.url);
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
-    e.respondWith(caches.open(V).then(async c => { const h = await c.match(req); const n = fetch(req).then(r => { c.put(req, r.clone()); return r; }).catch(() => h); return h || n; }));
+    e.respondWith(caches.open(V).then(async c => { const h = await c.match(req); const n = fetch(req).then(r => { c.put(req, r.clone()); return r; }).catch(() => h || Response.error()); return h || n; }));
     return;
   }
   if (u.origin !== location.origin) return;
