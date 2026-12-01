@@ -25,23 +25,25 @@ jobs:
           adb install -r nojoom-kids.apk
           adb logcat -c
           adb shell am start -n $P/.MainActivity
-          sleep 75
+          for i in 1 2 3 4 5 6; do sleep 20; echo "t=$((i*20))s cache:"; adb shell "run-as $P du -sk /data/data/$P/app_webview/Default/Service\ Worker/CacheStorage" ; done
           adb exec-out screencap -p > shot1-online.png
           adb shell uiautomator dump /sdcard/ui1.xml; adb pull /sdcard/ui1.xml ui1-online.xml
-          echo "--- cache size on device (bytes, WebView CacheStorage)"
-          adb shell "run-as $P du -sk /data/data/$P/app_webview" || true
+          echo "=== ONLINE screen text:"; grep -o 'text="[^"]*"' ui1-online.xml | head -30
+          adb logcat -d -s chromium Capacitor Capacitor/Console > log-online.txt; echo "=== ONLINE console:"; tail -25 log-online.txt
           adb shell cmd connectivity airplane-mode enable
           adb shell svc wifi disable
           adb shell svc data disable
           sleep 5
           adb shell "ping -c 1 -W 3 8.8.8.8" > ping.txt 2>&1 || true
+          echo "=== PING (must fail):"; cat ping.txt
           adb shell am force-stop $P
           adb logcat -c
           adb shell am start -n $P/.MainActivity
           sleep 25
           adb exec-out screencap -p > shot2-offline.png
           adb shell uiautomator dump /sdcard/ui2.xml; adb pull /sdcard/ui2.xml ui2-offline.xml
-          adb logcat -d -s chromium Capacitor Capacitor/Console > log-offline.txt
+          echo "=== OFFLINE screen text:"; grep -o 'text="[^"]*"' ui2-offline.xml | head -40
+          adb logcat -d -s chromium Capacitor Capacitor/Console > log-offline.txt; echo "=== OFFLINE console:"; tail -25 log-offline.txt
           echo done
           XEOF
       - name: Run on emulator
@@ -59,4 +61,4 @@ jobs:
         run: |
           ls -la
           gh release delete apk-test -y --cleanup-tag || true
-          gh release create apk-test --title "APK emulator test results" --notes "screenshots and logs" shot1-online.png shot2-offline.png ui1-online.xml ui2-offline.xml ping.txt log-offline.txt || true
+          gh release create apk-test --title "APK emulator test results" --notes "screenshots and logs" shot1-online.png shot2-offline.png ui1-online.xml ui2-offline.xml ping.txt log-offline.txt log-online.txt
