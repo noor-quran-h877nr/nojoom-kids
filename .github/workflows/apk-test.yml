@@ -26,6 +26,8 @@ jobs:
           adb logcat -c
           adb shell am start -n $P/.MainActivity
           for i in 1 2 3 4 5 6; do sleep 20; echo "t=$((i*20))s cache:"; adb shell "run-as $P du -sk /data/data/$P/app_webview/Default/Service\ Worker/CacheStorage" ; done
+          echo '=== ONLINE ping:'; adb shell ping -c 1 -W 3 8.8.8.8; adb shell ping -c 1 -W 3 noor-quran-h877nr.github.io
+          PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9222 localabstract:webview_devtools_remote_$PID && curl -s localhost:9222/json | grep -E '"(title|url)"'
           adb exec-out screencap -p > shot1-online.png
           adb shell uiautomator dump /sdcard/ui1.xml; adb pull /sdcard/ui1.xml ui1-online.xml
           echo "=== ONLINE screen text:"; grep -o 'text="[^"]*"' ui1-online.xml | head -30
@@ -40,6 +42,7 @@ jobs:
           adb logcat -c
           adb shell am start -n $P/.MainActivity
           sleep 25
+          PID=$(adb shell pidof $P | tr -d '\r'); adb forward tcp:9223 localabstract:webview_devtools_remote_$PID && curl -s localhost:9223/json | grep -E '"(title|url)"'
           adb exec-out screencap -p > shot2-offline.png
           adb shell uiautomator dump /sdcard/ui2.xml; adb pull /sdcard/ui2.xml ui2-offline.xml
           echo "=== OFFLINE screen text:"; grep -o 'text="[^"]*"' ui2-offline.xml | head -40
@@ -60,5 +63,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ls -la
-          gh release delete apk-test -y --cleanup-tag || true
-          gh release create apk-test --title "APK emulator test results" --notes "screenshots and logs" shot1-online.png shot2-offline.png ui1-online.xml ui2-offline.xml ping.txt log-offline.txt log-online.txt
+          gh release delete apk-test -R ${{ github.repository }} -y --cleanup-tag || true
+          gh release create apk-test -R ${{ github.repository }} --target main --title "APK emulator test results" --notes "screenshots and logs" shot1-online.png shot2-offline.png ui1-online.xml ui2-offline.xml ping.txt log-offline.txt log-online.txt
