@@ -1,0 +1,51 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/apk.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Create the Android wrapper (the app just opens the website)
+        run: |
+          mkdir app && cd app
+          npm init -y
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 sharp
+          mkdir www
+          echo '<!doctype html><title>Nojoom</title>' > www/index.html
+          node -e 'require("fs").writeFileSync("capacitor.config.json", JSON.stringify({appId:"com.nojoom.kids",appName:"نجوم الصغار",webDir:"www",server:{url:"https://noor-quran-h877nr.github.io/nojoom-kids/",androidScheme:"https"}}))'
+          npx cap add android
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for p in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${p%%:*}; s=${p##*:}
+            for n in ic_launcher ic_launcher_round ic_launcher_foreground; do
+              node -e 'require("sharp")("../icon.svg",{density:600}).resize(+process.argv[1],+process.argv[1]).png().toFile(process.argv[2])' $s android/app/src/main/res/mipmap-$d/$n.png
+            done
+          done
+      - name: Build the APK
+        run: |
+          mkdir -p ~/.android && echo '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' | base64 -d > ~/.android/debug.keystore
+          cd app/android && ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../nojoom-kids.apk
+      - name: Show APK info
+        run: |
+          ls -la nojoom-kids.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -1)/aapt dump badging nojoom-kids.apk | head -8
+      - name: Publish the APK as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete apk -y --cleanup-tag || true
+          gh release create apk nojoom-kids.apk --title "Nojoom Kids Android app" --notes "Install nojoom-kids.apk. The app is the website, it updates by itself."
