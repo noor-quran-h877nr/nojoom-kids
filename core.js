@@ -50,7 +50,8 @@ const STICKER_EVERY = 8;
 
 /* ---------- audio ---------- */
 const A = { ctx: null, bufs: {}, ready: false, token: 0, loading: null };
-const SPR = { ar: 'snd-ar.mp3', names: 'snd-names.mp3', en: 'snd-en.mp3', dua: 'snd-dua.mp3', gm: 'snd-gm.mp3' };
+const SPR = { ar: 'snd-ar.mp3', names: 'snd-names.mp3', en: 'snd-en.mp3', dua: 'snd-dua.mp3', gm: 'snd-gm.mp3', g2: '4-snd-g2.mp3' };
+const SPRG2 = { g2b: '5-snd-g2b.mp3', g2g: '6-snd-g2g.mp3' };
 const SPRG = { nb: 'snd-nb.mp3', ng: 'snd-ng.mp3' };
 function sprOf(id) { return id.startsWith('sb:') ? 'nb' : id.startsWith('sg:') ? 'ng' : id.startsWith('n:') ? 'names' : /^(el|ew|ep):/.test(id) ? 'en' : /^(d|st):/.test(id) ? 'dua' : 'ar'; }
 function ctx() {
@@ -69,13 +70,14 @@ function loadAudio() {
   const c = ctx(); if (!c) return Promise.resolve();
   const p = P(), gk = p ? (p.g === 'f' ? 'ng' : 'nb') : null;
   const jobs = Object.entries(SPR).map(([k, f]) => loadOne(k, f));
-  if (gk) jobs.push(loadOne(gk, SPRG[gk]));
+  if (gk) { jobs.push(loadOne(gk, SPRG[gk])); const g2k = p.g === 'f' ? 'g2g' : 'g2b'; jobs.push(loadOne(g2k, SPRG2[g2k])); }
   A.loading = Promise.all(jobs).then(() => { A.ready = true; });
   return A.loading;
 }
 addEventListener('pointerdown', () => { ctx(); loadAudio(); }, { once: false });
-function clip(id) { const gm = D.man && D.man.gm && D.man.gm[id]; if (gm && A.bufs.gm) return { b: A.bufs.gm, s: gm[0], d: gm[1] }; const m = D.man && D.man[sprOf(id)]; const b = A.bufs[sprOf(id)]; return m && b && m[id] ? { b, s: m[id][0], d: m[id][1] } : null; }
-function hasClip(id) { if (D.man && D.man.gm && D.man.gm[id]) return true; return !!(D.man && D.man[sprOf(id)] && D.man[sprOf(id)][id]); }
+function g2of(id) { return id.startsWith('sb:') ? 'g2b' : id.startsWith('sg:') ? 'g2g' : 'g2'; }
+function clip(id) { const gm = D.man && D.man.gm && D.man.gm[id]; if (gm && A.bufs.gm) return { b: A.bufs.gm, s: gm[0], d: gm[1] }; const k2 = g2of(id), g2 = D.man && D.man[k2] && D.man[k2][id]; if (g2 && A.bufs[k2]) return { b: A.bufs[k2], s: g2[0], d: g2[1] }; const m = D.man && D.man[sprOf(id)]; const b = A.bufs[sprOf(id)]; return m && b && m[id] ? { b, s: m[id][0], d: m[id][1] } : null; }
+function hasClip(id) { if (D.man && D.man.gm && D.man.gm[id]) return true; const k2 = g2of(id); if (D.man && D.man[k2] && D.man[k2][id]) return true; return !!(D.man && D.man[sprOf(id)] && D.man[sprOf(id)][id]); }
 /* say(['ln:ب', 300, 'w:بطة']) plays clips in order; resolves when done; a new say() cancels the old one */
 async function say(seq, o = {}) {
   if (S.mute) return;
