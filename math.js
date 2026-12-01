@@ -21,13 +21,13 @@ function viewMath() {
   if (c.div) T.push(['#/m/div', '➗', 'القسمة', 'قسمة بسيطة', '#e0457b']);
   if (c.clk) T.push(['#/m/clock', '🕒', 'الساعة', 'اقرأ الساعة', '#38a9ff']);
   T.push(['#/games/math', '🎮', 'ألعاب حساب', 'سباق وصح وخطأ', '#ffc21a']);
-  view(`${top('#/home')}<h2>🔢 الحساب <span class="tag">${GRADES[GI(p.grade)].n}</span></h2><div class="grid">
+  view(`${topbar('#/home')}<h2>🔢 الحساب <span class="tag">${GRADES[GI(p.grade)].n}</span></h2><div class="grid">
   ${T.map(t => `<button class="tile" style="background:${t[4]}" data-go="${t[0]}"><span class="em">${t[1]}</span>${t[2]}<small>${t[3]}</small></button>`).join('')}</div>`);
   bind();
 }
 function viewNums() {
   const c = MG(), mx = c.max <= 10 ? 10 : 20;
-  view(`${top('#/math')}<h2>🔢 الأرقام</h2><div class="card q"><div class="big" id="nb" style="font-size:90px">0</div><div id="nem" style="font-size:34px;min-height:44px"></div></div>
+  view(`${topbar('#/math')}<h2>🔢 الأرقام</h2><div class="card q"><div class="big" id="nb" style="font-size:90px">0</div><div id="nem" style="font-size:34px;min-height:44px"></div></div>
   <div class="grid4">${Array.from({ length: mx + 1 }, (_, i) => `<button class="lt" data-n="${i}">${dg(i)}<small>${D.nums[i]}</small></button>`).join('')}</div>`);
   bind();
   $$('[data-n]').forEach(b => b.onclick = async () => { const n = +b.dataset.n; SFX.pop(); $('#nb').textContent = dg(n); const em = pick(['🍎', '⭐', '🐟', '🎈', '🍪', '🚗']); $('#nem').textContent = em.repeat(n); say(['num:' + n]); });
@@ -66,13 +66,13 @@ function genMath(kind) {
 /* tables */
 function viewMul() {
   const c = MG();
-  view(`${top('#/math')}<h2>✖️ جدول الضرب</h2><div class="grid4">${Array.from({ length: Math.min(c.mul, 12) - 1 }, (_, i) => `<button class="lt" data-go="#/m/table/${i + 2}">${dg(i + 2)}<small>× جدول</small></button>`).join('')}</div>
+  view(`${topbar('#/math')}<h2>✖️ جدول الضرب</h2><div class="grid4">${Array.from({ length: Math.min(c.mul, 12) - 1 }, (_, i) => `<button class="lt" data-go="#/m/table/${i + 2}">${dg(i + 2)}<small>× جدول</small></button>`).join('')}</div>
   <div class="card" style="margin-top:14px;text-align:center"><button class="btn g" id="pq">اختبار الضرب 🎯</button></div>`);
   bind(); $('#pq').onclick = () => runQuiz({ subject: 'math', n: 8, back: '#/m/mul', gen: genMath('mul') });
 }
 function viewTable(t) {
   t = +t;
-  view(`${top('#/m/mul')}<h2>جدول ${dg(t)}</h2><div class="card">${Array.from({ length: 10 }, (_, i) => `<button class="wcard" data-r="${i + 1}"><b style="font-size:28px">${dg(t)} × ${dg(i + 1)} = ${dg(t * (i + 1))}</b><span style="margin-inline-start:auto">🔊</span></button>`).join('')}</div>
+  view(`${topbar('#/m/mul')}<h2>جدول ${dg(t)}</h2><div class="card">${Array.from({ length: 10 }, (_, i) => `<button class="wcard" data-r="${i + 1}"><b style="font-size:28px">${dg(t)} × ${dg(i + 1)} = ${dg(t * (i + 1))}</b><span style="margin-inline-start:auto">🔊</span></button>`).join('')}</div>
   <div style="text-align:center"><button class="btn p" id="all">▶️ اسمع الجدول</button> <button class="btn g" id="pq">تدرب ✏️</button></div>`);
   bind();
   const sn = r => seqNums(t, 'ph:m_times', r, 'ph:m_equals', t * r) || [];

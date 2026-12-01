@@ -184,7 +184,7 @@ function logAcc(subj, ok, total) { const p = P(); if (!p) return; const a = p.ac
 
 /* ---------- common UI ---------- */
 const view = html => { const a = $('#app'); a.innerHTML = '<div class="view">' + html + '</div>'; window.scrollTo(0, 0); };
-function top(back, extra = '') {
+function topbar(back, extra = '') {
   const p = P();
   return `<div class="top">${back ? `<button class="back" data-go="${back}" aria-label="رجوع">→</button>` : `<div style="font-size:24px;font-weight:800;color:var(--a)">⭐ نجوم الصغار</div>`}
   <div class="topr">${extra}<button class="pill" id="mute" aria-label="الصوت">${S.mute ? '🔇' : '🔊'}</button>${p ? `<div class="pill"><span>${p.av}</span><b id="starcount">${p.stars}</b>⭐</div>` : ''}</div></div>`;
@@ -222,7 +222,7 @@ function nextQ() {
   } else {
     body = `<div class="choices" ${q.dir ? `dir="${q.dir}"` : ''}>${q.choices.map((c, i) => `<button class="ch ${c.cls || ''}" data-i="${i}">${c.l}</button>`).join('')}</div>`;
   }
-  view(`${top(r.back)}<div class="bar" style="margin-bottom:10px"><i style="width:${r.i / r.n * 100}%"></i></div>
+  view(`${topbar(r.back)}<div class="bar" style="margin-bottom:10px"><i style="width:${r.i / r.n * 100}%"></i></div>
   <div class="card q"><div class="prompt" ${q.dir ? `dir="${q.dir}"` : ''}>${q.prompt || ''}</div>
   ${q.big ? `<div class="big ${q.bigCls || ''}" id="bigq">${q.big}</div>` : ''}
   <button class="pill" id="say" style="margin:0 auto">🔊 اسمع</button>${body}</div>`);
@@ -289,7 +289,7 @@ function endQuiz() {
   confetti(innerWidth / 2, innerHeight / 3, perfect ? 140 : 70); SFX.fan();
   const msg = perfect ? 'جولة كاملة! 💯' : r.ok >= r.n / 2 ? 'برافو عليك!' : 'حاول تاني وهتبقى أحسن!';
   const gain = r.ok + (perfect ? 2 : 0);
-  view(`${top(r.back)}<div class="card q"><div class="big">${perfect ? '🏆' : r.ok >= r.n / 2 ? '🎉' : '💪'}</div><h2>${msg}</h2>
+  view(`${topbar(r.back)}<div class="card q"><div class="big">${perfect ? '🏆' : r.ok >= r.n / 2 ? '🎉' : '💪'}</div><h2>${msg}</h2>
   <div class="stars">${Array.from({ length: Math.min(gain, 7) }, (_, i) => `<span style="animation-delay:${i * .12}s">⭐</span>`).join('') || '✨'}</div>
   <p class="prompt">جبت ${r.ok} من ${r.n} من أول مرة وكسبت ${gain} نجمة</p>
   <button class="btn g" id="again">نلعب تاني</button> <button class="btn alt" data-go="${r.back}">رجوع</button></div>`);

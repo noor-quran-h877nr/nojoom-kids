@@ -7,7 +7,7 @@ function viewVid(kind) {
   else if (kind === 'en') items = D.enl.map(c => { const w = D.enw.find(x => x.w[0].toUpperCase() === c) || { w: '', e: '' }; return { big: c + c.toLowerCase(), cap: w.w ? c + ' is for ' + w.w : c, em: w.e, snd: ['el:' + c, 250, ...(w.w ? ['ew:' + w.w] : [])] }; });
   else items = Array.from({ length: 10 }, (_, i) => { const n = i + 1, em = pick(['🍎', '⭐', '🐟', '🎈']); return { big: dg(n), cap: D.nums[n], em: em.repeat(n), snd: ['num:' + n] }; });
   let i = 0, playing = false;
-  view(`${top('#/home')}<h2>🎬 ${kind === 'ar' ? 'فيديو الحروف' : kind === 'en' ? 'ABC Video' : 'فيديو الأرقام'}</h2>
+  view(`${topbar('#/home')}<h2>🎬 ${kind === 'ar' ? 'فيديو الحروف' : kind === 'en' ? 'ABC Video' : 'فيديو الأرقام'}</h2>
   <div class="vid" id="vd"><div class="stage" id="vs">▶️</div><div class="cap" id="vc">اضغط تشغيل</div></div>
   <div style="text-align:center;margin-top:12px"><button class="btn alt sm" id="vp">⏮</button> <button class="btn g" id="vplay">▶️ تشغيل</button> <button class="btn alt sm" id="vn">⏭</button></div><div class="bar" style="margin-top:12px"><i id="vb" style="width:0"></i></div>
   ${kind === 'ar' ? '<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" data-go="#/vid/en">ABC</button><button class="chip" data-go="#/vid/num">الأرقام</button></div>' : '<div class="chips" style="justify-content:center;margin-top:10px"><button class="chip" data-go="#/vid/ar">الحروف</button><button class="chip" data-go="#/vid/num">الأرقام</button></div>'}`);
@@ -25,7 +25,7 @@ function viewVid(kind) {
 }
 function viewStickers() {
   const p = P(), got = Math.min(STICKERS.length, Math.floor(p.stars / STICKER_EVERY)), nxt = p.stars % STICKER_EVERY;
-  view(`${top('#/home')}<h2>🌟 ألبوم الملصقات</h2><div class="card"><div style="font-weight:800">${got} من ${STICKERS.length} ملصق</div><div class="bar" style="margin-top:6px"><i style="width:${got >= STICKERS.length ? 100 : nxt / STICKER_EVERY * 100}%"></i></div>
+  view(`${topbar('#/home')}<h2>🌟 ألبوم الملصقات</h2><div class="card"><div style="font-weight:800">${got} من ${STICKERS.length} ملصق</div><div class="bar" style="margin-top:6px"><i style="width:${got >= STICKERS.length ? 100 : nxt / STICKER_EVERY * 100}%"></i></div>
   <p class="small" style="margin:6px 0 0">كل ${STICKER_EVERY} نجوم = ملصق جديد${got < STICKERS.length ? ' (باقي ' + (STICKER_EVERY - nxt) + ' نجوم)' : ''}</p></div>
   <div class="grid4">${STICKERS.map((s, i) => `<div class="sticker ${i < got ? '' : 'lock'}" ${i < got ? `data-s="${i}"` : ''}>${i < got ? s : '❓'}<small>${i + 1}</small></div>`).join('')}</div>`);
   bind(); $$('[data-s]').forEach(b => b.onclick = () => { SFX.pop(); confetti(b.getBoundingClientRect().x, b.getBoundingClientRect().y, 20); });
@@ -36,7 +36,7 @@ const BADGES = [['🌱', 'أول 10 نجوم', p => p.stars >= 10], ['🌟', '50
 const SN = { ar: 'عربي', math: 'حساب', en: 'English', quran: 'قرآن' };
 function parentGate() {
   if (!S.pin) return viewParents();
-  view(`${top('#/home')}<div class="card q"><h2>🔒 صفحة الأهل</h2><p>اكتب الرقم السري</p><input id="pin" inputmode="numeric" maxlength="6" type="password" style="max-width:200px"><br><br><button class="btn g" id="ok">دخول</button></div>`);
+  view(`${topbar('#/home')}<div class="card q"><h2>🔒 صفحة الأهل</h2><p>اكتب الرقم السري</p><input id="pin" inputmode="numeric" maxlength="6" type="password" style="max-width:200px"><br><br><button class="btn g" id="ok">دخول</button></div>`);
   bind(); $('#ok').onclick = () => { if ($('#pin').value === S.pin) viewParents(); else { SFX.bad(); $('#pin').value = ''; } };
 }
 function summaryText(p) {
@@ -45,7 +45,7 @@ function summaryText(p) {
 }
 function viewParents() {
   const mins = p => Math.round(today(p).t / 60);
-  view(`${top('#/home')}<h2>👨‍👩‍👧 صفحة الأهل</h2>
+  view(`${topbar('#/home')}<h2>👨‍👩‍👧 صفحة الأهل</h2>
   ${S.players.map(p => {
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - 13 + i); const k = dayKey(d); return { k, s: (p.days[k] || {}).s || 0, t: Math.round(((p.days[k] || {}).t || 0) / 60), d: d.getDate() }; });
     const mx = Math.max(10, ...days.map(d => d.s)), lets = D.letters.filter(l => progS2(p, 'l:' + l.c) >= 1).length, harDone = LESSONS.map(L => D.letters.filter(l => progS2(p, 'h' + L.id + ':' + l.c) >= 2).length);

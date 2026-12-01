@@ -17,7 +17,7 @@ function playUrl(u) {
 function stopQ() { try { QA.pause(); } catch (e) { } QA.onended = null; }
 function viewQuran() {
   const p = P();
-  view(`${top('#/home')}<h2>📖 القرآن الكريم</h2><div class="grid">
+  view(`${topbar('#/home')}<h2>📖 القرآن الكريم</h2><div class="grid">
   <button class="tile" style="background:linear-gradient(#2fc77a,#12a39a)" data-go="#/q/juz"><span class="em">🌙</span>جزء عمّ<small>37 سورة: استماع وتكرار وحفظ</small></button>
   <button class="tile" style="background:linear-gradient(#38a9ff,#6c63ff)" data-go="#/q/mushaf"><span class="em">📖</span>المصحف<small>114 سورة بالصوت</small></button>
   <button class="tile" style="background:linear-gradient(#ff8a5c,#ff5252)" data-go="#/q/duas"><span class="em">🤲</span>أدعية وأحاديث<small>أذكار قصيرة بالصوت</small></button>
@@ -26,18 +26,18 @@ function viewQuran() {
   bind(); $$('[data-rec]').forEach(b => b.onclick = () => { p.rec = b.dataset.rec; save(); viewQuran(); });
 }
 async function viewSurahList(mode) {
-  view(top('#/quran') + '<div class="card q">⏳</div>'); bind();
+  view(topbar('#/quran') + '<div class="card q">⏳</div>'); bind();
   const q = await loadQuran(), list = mode === 'juz' ? q.filter(s => s.n >= 78) : q, p = P();
-  view(`${top('#/quran')}<h2>${mode === 'juz' ? '🌙 جزء عمّ' : '📖 المصحف'}</h2>${list.map(s => { const st = p.quran[s.n] || 0; return `<button class="wcard" data-go="#/q/s/${s.n}"><span class="tag" style="font-size:15px">${s.n}</span><b style="font-family:Amiri,'Noto Naskh Arabic',serif">سورة ${s.name}</b><span style="margin-inline-start:auto;font-size:13px">${s.ay.length} آية ${st ? stars3(st) : ''}</span></button>`; }).join('')}`);
+  view(`${topbar('#/quran')}<h2>${mode === 'juz' ? '🌙 جزء عمّ' : '📖 المصحف'}</h2>${list.map(s => { const st = p.quran[s.n] || 0; return `<button class="wcard" data-go="#/q/s/${s.n}"><span class="tag" style="font-size:15px">${s.n}</span><b style="font-family:Amiri,'Noto Naskh Arabic',serif">سورة ${s.name}</b><span style="margin-inline-start:auto;font-size:13px">${s.ay.length} آية ${st ? stars3(st) : ''}</span></button>`; }).join('')}`);
   bind();
 }
 const words = t => t.split(' ').filter(Boolean);
 function hideSet(si, ai, lvl, nw) { const k = lvl === 1 ? .3 : lvl === 2 ? .6 : 1; const idx = shuffle([...Array(nw).keys()]).slice(0, Math.max(lvl ? 1 : 0, Math.round(nw * k))); return new Set(idx); }
 async function viewSurah(n) {
-  n = +n; view(top('#/q/mushaf') + '<div class="card q">⏳</div>'); bind();
+  n = +n; view(topbar('#/q/mushaf') + '<div class="card q">⏳</div>'); bind();
   const q = await loadQuran(), s = q[n - 1], p = P(); let lvl = 0, playing = false, cur = -1, rep = 1;
   const render = () => {
-    view(`${top(n >= 78 ? '#/q/juz' : '#/q/mushaf')}<h2 style="font-family:Amiri,'Noto Naskh Arabic',serif">سورة ${s.name}</h2>
+    view(`${topbar(n >= 78 ? '#/q/juz' : '#/q/mushaf')}<h2 style="font-family:Amiri,'Noto Naskh Arabic',serif">سورة ${s.name}</h2>
     <div class="card"><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn g sm" id="pa">▶️ استماع للسورة</button><button class="btn alt sm" id="st">⏹️ إيقاف</button><button class="btn p sm" id="qz">🎯 اختبار</button></div>
     <div class="chips"><span class="chip">تكرار الآية:</span>${[1, 3, 5].map(x => `<button class="chip ${rep === x ? 'on' : ''}" data-rep="${x}">${x}×</button>`).join('')}</div>
     <div class="chips"><span class="chip">إخفاء الكلمات:</span>${['بدون', 'قليل', 'كثير', 'كل الآية'].map((x, i) => `<button class="chip ${lvl === i ? 'on' : ''}" data-lv="${i}">${x}</button>`).join('')}</div></div>
@@ -70,7 +70,7 @@ async function viewQuizQ() {
   runQuiz({ subject: 'quran', n: 6, back: '#/quran', gen: i => surahGen(pick(pool))(i) });
 }
 function viewDuas() {
-  view(`${top('#/quran')}<h2>🤲 أدعية وأحاديث</h2><div class="card"><button class="btn g" id="dq" style="width:100%">اختبار سريع 🎯</button></div>
+  view(`${topbar('#/quran')}<h2>🤲 أدعية وأحاديث</h2><div class="card"><button class="btn g" id="dq" style="width:100%">اختبار سريع 🎯</button></div>
   ${D.duas.map(d => `<button class="ay" data-d="${d.id}" style="font-size:24px"><span class="tag" style="font-family:Cairo">${d.ty} · ${d.t}</span><br>${d.x}</button>`).join('')}
   <p class="small">النصوص قصيرة ومشهورة، ويفضل مراجعتها مع المعلم أو الأهل.</p>`);
   bind(); $$('[data-d]').forEach(b => b.onclick = () => { SFX.pop(); $$('[data-d]').forEach(x => x.classList.toggle('on', x === b)); say('d:' + b.dataset.d); });

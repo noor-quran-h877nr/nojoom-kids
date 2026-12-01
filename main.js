@@ -34,7 +34,7 @@ function route() {
   }
 }
 function viewPlayers() {
-  view(`${top(null)}<h2>مين اللي هيلعب؟</h2>${S.players.map(p => `<button class="pl" data-p="${p.id}"><span style="font-size:40px">${p.av}</span><span style="flex:1">${esc(p.name)}</span><span>⭐ ${p.stars}</span></button>`).join('')}
+  view(`${topbar(null)}<h2>مين اللي هيلعب؟</h2>${S.players.map(p => `<button class="pl" data-p="${p.id}"><span style="font-size:40px">${p.av}</span><span style="flex:1">${esc(p.name)}</span><span>⭐ ${p.stars}</span></button>`).join('')}
   <button class="btn g" data-go="#/reg" style="width:100%;margin-top:8px">➕ لاعب جديد</button>`);
   bind(); $$('[data-p]').forEach(b => b.onclick = () => { S.cur = b.dataset.p; save(); ctx(); loadAudio(); location.hash = '#/home'; if (location.hash === '#/home') route(); });
 }
@@ -43,7 +43,7 @@ function viewReg() {
   const dl = '<datalist id="nl">' + [...D.boys, ...D.girls].map(n => `<option value="${n}">`).join('') + '</datalist>';
   const draw = () => {
     const nm = ($('#nm') || {}).value || '';
-    view(`${top(S.players.length ? '#/players' : null)}<div class="card q"><div class="mascot" style="font-size:70px">${av}</div><h2>أهلاً بيك في نجوم الصغار!</h2>
+    view(`${topbar(S.players.length ? '#/players' : null)}<div class="card q"><div class="mascot" style="font-size:70px">${av}</div><h2>أهلاً بيك في نجوم الصغار!</h2>
     <input id="nm" list="nl" placeholder="اكتب اسمك" maxlength="20" value="${esc(nm)}">${dl}<div class="small" id="hint" style="margin:4px 0"></div>
     <div class="seg"><button data-g="m" class="${g === 'm' ? 'on' : ''}">👦 ولد</button><button data-g="f" class="${g === 'f' ? 'on' : ''}">👧 بنت</button></div>
     <div class="avs">${AVS[g].map(a => `<button data-a="${a}" class="${a === av ? 'on' : ''}">${a}</button>`).join('')}</div>
@@ -64,7 +64,7 @@ function viewHome() {
   const hr = new Date().getHours(), gt = hr < 12 ? 'صباح الخير' : hr < 18 ? 'أهلاً' : 'مساء الخير';
   const T = [['#/ar', '🔤', 'عربي', 'حروف وحركات وكلمات', '#ff7a59'], ['#/math', '🔢', 'حساب', 'أرقام وجمع وطرح', '#2bb7f0'], ['#/en', '🅰️', 'English', 'ABC and words', '#2fc77a'], ['#/quran', '📖', 'قرآن', 'جزء عمّ بالصوت', '#7c5cff'],
     ['#/games/all', '🎮', 'ألعاب', GAMES.length + ' لعبة', '#ff5fa2'], ['#/vid/ar', '🎬', 'فيديو', 'دروس متحركة', '#ffa51a'], ['#/stickers', '🌟', 'الملصقات', Math.min(20, Math.floor(p.stars / STICKER_EVERY)) + ' / 20', '#12a39a'], ['#/parents', '👨‍👩‍👧', 'الأهل', 'متابعة التقدم', '#6c63ff']];
-  view(`${top(null, `<button class="pill" data-go="#/players">🔄</button>`)}
+  view(`${topbar(null, `<button class="pill" data-go="#/players">🔄</button>`)}
   <div class="hero"><div class="mascot" id="ms">${p.av}</div><div><b>${gt} يا ${esc(p.name)}!</b><div style="font-size:14px;margin-top:3px">${gr.e} ${gr.n} · 🔥 ${dg(st)} يوم</div>
   <div class="bar" style="margin-top:8px;background:#fff4"><i style="width:${pc}%"></i></div><div style="font-size:12px;margin-top:3px">هدف النهارده: ${dg(Math.min(t.s, p.goal))} / ${dg(p.goal)} نجمة</div></div></div>
   <div class="chips" style="justify-content:center;margin-bottom:10px">${GRADES.map(x => `<button class="chip ${x.id === p.grade ? 'on' : ''}" data-gr="${x.id}">${x.e} ${x.n}</button>`).join('')}</div>

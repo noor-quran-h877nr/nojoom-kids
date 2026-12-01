@@ -19,7 +19,7 @@ const sylId = (c, k) => 'sy:' + c + ':' + k;
 const mix = (n, ex) => sample(LET(), n, ex);
 
 function viewArabic() {
-  view(`${top('#/home')}<h2>🔤 اللغة العربية</h2><div class="grid">
+  view(`${topbar('#/home')}<h2>🔤 اللغة العربية</h2><div class="grid">
   <button class="tile" style="background:linear-gradient(#ff8a5c,#ff5252)" data-go="#/ar/letters"><span class="em">🔤</span>الحروف<small>28 حرف بالصوت والصور</small></button>
   <button class="tile" style="background:linear-gradient(#38a9ff,#6c63ff)" data-go="#/ar/har"><span class="em">🕌</span>الحركات<small>6 دروس لكل حرف</small></button>
   <button class="tile" style="background:linear-gradient(#2fc77a,#12a39a)" data-go="#/ar/words"><span class="em">📝</span>الكلمات<small>${D.words.length} كلمة بصورها</small></button>
@@ -30,13 +30,13 @@ function viewArabic() {
 }
 function viewLetters() {
   const p = P();
-  view(`${top('#/ar')}<h2>🔤 الحروف</h2><p class="small" style="margin:0 0 8px">اضغط على الحرف عشان تسمعه وتتعلمه</p>
+  view(`${topbar('#/ar')}<h2>🔤 الحروف</h2><p class="small" style="margin:0 0 8px">اضغط على الحرف عشان تسمعه وتتعلمه</p>
   <div class="grid4">${D.letters.map(l => `<button class="lt ${progS('l:' + l.c) ? 'done' : ''}" data-go="#/ar/letter/${encodeURIComponent(l.c)}">${l.c}<small>${l.n}</small>${progS('l:' + l.c) ? `<span class="st">${stars3(progS('l:' + l.c))}</span>` : ''}</button>`).join('')}</div>`);
   bind();
 }
 function viewLetter(c) {
   const l = LN(c), f = forms(c), ws = wordsOf(c);
-  view(`${top('#/ar/letters')}<div class="card q"><div class="syl" id="bl" style="color:var(--a)">${c}</div><h2>حرف ${l.n}</h2>
+  view(`${topbar('#/ar/letters')}<div class="card q"><div class="syl" id="bl" style="color:var(--a)">${c}</div><h2>حرف ${l.n}</h2>
   <div class="forms"><span>${f.iso}</span><span>${f.ini}</span><span>${f.mid}</span><span>${f.fin}</span></div>
   <p class="small" style="margin-top:4px">منفصل · أول · وسط · آخر</p>
   <button class="btn p" id="hear">🔊 اسمع الحرف</button></div>
@@ -60,20 +60,20 @@ function genLetterQ(c) {
 /* ---- harakat ---- */
 function viewHar() {
   const p = P(), gi = GI(p.grade);
-  view(`${top('#/ar')}<h2>🕌 دروس الحركات</h2><div class="grid">
+  view(`${topbar('#/ar')}<h2>🕌 دروس الحركات</h2><div class="grid">
   ${LESSONS.map(L => { const done = D.letters.filter(l => progS('h' + L.id + ':' + l.c) >= 2).length; return `<button class="tile" style="background:${L.col}" data-go="#/ar/har/${L.id}"><span class="em" style="font-size:44px;font-weight:800">${L.ex}</span>${L.n}<small>${done} / 28 حرف${gi >= GI(L.g) ? ' · لصفك ✓' : ''}</small></button>`; }).join('')}</div>`);
   bind();
 }
 function viewHarLesson(id) {
   const L = LESSONS.find(x => x.id === +id);
-  view(`${top('#/ar/har')}<h2>${L.ex} ${L.n}</h2><div class="grid4">
+  view(`${topbar('#/ar/har')}<h2>${L.ex} ${L.n}</h2><div class="grid4">
   ${D.letters.map(l => { const s = progS('h' + L.id + ':' + l.c); return `<button class="lt ${s ? 'done' : ''}" data-go="#/ar/har/${L.id}/${encodeURIComponent(l.c)}">${D.syl[L.kinds[0]][l.c]}<small>${l.n}</small>${s ? `<span class="st">${stars3(s)}</span>` : ''}</button>`; }).join('')}</div>`);
   bind();
 }
 function viewHarLetter(id, c) {
   const L = LESSONS.find(x => x.id === +id), l = LN(c);
   const idx = LET().indexOf(c), nxt = LET()[(idx + 1) % 28];
-  view(`${top('#/ar/har/' + L.id)}<div class="card q"><h3>${L.n} · حرف ${l.n}</h3>
+  view(`${topbar('#/ar/har/' + L.id)}<div class="card q"><h3>${L.n} · حرف ${l.n}</h3>
   ${L.kinds.map(k => `<button class="wcard" data-k="${k}" style="justify-content:center"><b class="syl" style="font-size:74px;color:${L.col}">${D.syl[k][c]}</b><span style="font-size:18px;font-weight:700">${KL[k]}</span><span>🔊</span></button>`).join('')}
   <button class="btn p" id="hear">🔊 اسمع</button></div>
   <div style="text-align:center"><button class="btn g" id="prac">تدرب (7 تمارين) ✏️</button><br><br><button class="btn alt sm" data-go="#/ar/har/${L.id}/${encodeURIComponent(nxt)}">الحرف اللي بعده ←</button></div>`);
@@ -103,7 +103,7 @@ function genHar(L, c) {
 }
 /* ---- words ---- */
 function viewWords() {
-  view(`${top('#/ar')}<h2>📝 الكلمات</h2><div class="card"><button class="btn g" id="wq" style="width:100%">اختبار كلمات 🎯</button></div>
+  view(`${topbar('#/ar')}<h2>📝 الكلمات</h2><div class="card"><button class="btn g" id="wq" style="width:100%">اختبار كلمات 🎯</button></div>
   <div class="grid4">${D.letters.map(l => `<button class="lt" data-go="#/ar/words/${encodeURIComponent(l.c)}">${l.c}<small>${wordsOf(l.c).length} كلمة</small></button>`).join('')}</div>`);
   bind();
   $('#wq').onclick = () => runQuiz({ subject: 'ar', n: 8, back: '#/ar/words', gen: genWordQ });
@@ -115,7 +115,7 @@ function genWordQ(i) {
   return { type: 'tiles', rtl: 1, prompt: 'رتّب حروف الكلمة', snd: ['w:' + w.w], big: w.e, word: Array.from(w.w) };
 }
 function viewWordLetter(c) {
-  view(`${top('#/ar/words')}<h2>كلمات حرف ${LN(c).n} ${c}</h2>${wordsOf(c).map(w => `<button class="wcard" data-w="${w.w}"><span class="e">${w.e}</span><b>${w.w}</b><span style="margin-inline-start:auto">🔊</span></button>`).join('')}`);
+  view(`${topbar('#/ar/words')}<h2>كلمات حرف ${LN(c).n} ${c}</h2>${wordsOf(c).map(w => `<button class="wcard" data-w="${w.w}"><span class="e">${w.e}</span><b>${w.w}</b><span style="margin-inline-start:auto">🔊</span></button>`).join('')}`);
   bind(); $$('[data-w]').forEach(b => b.onclick = () => { SFX.pop(); say('w:' + b.dataset.w); });
   say(['w:' + wordsOf(c)[0].w]);
 }
@@ -135,7 +135,7 @@ const SENT = [
   ['مفرد كلمة (أقلام) هو ___', 'قلم', ['قلم', 'قلمان', 'أقلم'], 4], ['الحيوان الذي يعطينا العسل هو ___', 'النحلة', ['النحلة', 'الذبابة', 'الفراشة'], 4]
 ];
 function viewRead() {
-  view(`${top('#/ar')}<h2>📖 قراءة وحكايات</h2><div class="card"><button class="btn g" id="sq" style="width:100%">كمّل الجملة ✏️</button></div>
+  view(`${topbar('#/ar')}<h2>📖 قراءة وحكايات</h2><div class="card"><button class="btn g" id="sq" style="width:100%">كمّل الجملة ✏️</button></div>
   <h3>حكايات</h3>${D.stories.map((s, i) => `<button class="wcard" data-go="#/ar/story/${i}"><span class="e">📚</span><b style="font-size:22px">${s.t}</b><span style="margin-inline-start:auto">${progS('s:' + i) ? stars3(progS('s:' + i)) : '🔊'}</span></button>`).join('')}`);
   bind();
   $('#sq').onclick = () => { const gi = Math.max(1, Math.min(4, GI(P().grade) - 1)); const pool = SENT.filter(s => s[3] <= gi); const qs = shuffle(pool).slice(0, 6);
@@ -143,7 +143,7 @@ function viewRead() {
 }
 function viewStory(i) {
   const s = D.stories[+i];
-  view(`${top('#/ar/read')}<div class="card"><h2>📚 ${s.t}</h2>${s.ls.map((l, j) => `<button class="ay" style="font-family:inherit;font-size:24px" data-l="${j}">${l}</button>`).join('')}
+  view(`${topbar('#/ar/read')}<div class="card"><h2>📚 ${s.t}</h2>${s.ls.map((l, j) => `<button class="ay" style="font-family:inherit;font-size:24px" data-l="${j}">${l}</button>`).join('')}
   <div style="text-align:center"><button class="btn p" id="pl">▶️ اسمع القصة</button> <button class="btn g" id="qz">الأسئلة ✏️</button></div></div>`);
   bind();
   const hl = j => $$('[data-l]').forEach(b => b.classList.toggle('on', +b.dataset.l === j));

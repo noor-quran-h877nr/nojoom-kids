@@ -18,7 +18,7 @@ const GAMES = [
 ];
 function viewGames(sub) {
   const l = GAMES.filter(g => sub === 'all' || !sub || g.s === sub || g.s === 'all');
-  view(`${top(sub && sub !== 'all' ? '#/' + ({ ar: 'ar', math: 'math', en: 'en' }[sub] || 'home') : '#/home')}<h2>🎮 الألعاب</h2><div class="grid">
+  view(`${topbar(sub && sub !== 'all' ? '#/' + ({ ar: 'ar', math: 'math', en: 'en' }[sub] || 'home') : '#/home')}<h2>🎮 الألعاب</h2><div class="grid">
   ${l.map((g, i) => `<button class="tile" style="background:${['#ff8a5c', '#38a9ff', '#2fc77a', '#ff6bb0', '#7c5cff', '#ffa51a'][i % 6]}" data-go="#/g/${g.id}"><span class="em">${g.e}</span>${g.n}<small>${g.d}</small></button>`).join('')}</div>`);
   bind();
 }
@@ -27,10 +27,10 @@ function gameRoute(id) {
     'listen-ar': () => runQuiz({ subject: 'ar', n: 8, back: '#/games/ar', gen: genWordQ }), 'odd-ar': () => { const L = pick(LESSONS); runQuiz({ subject: 'ar', n: 6, back: '#/games/ar', gen: i => genHar(L, pick(LET()))(3) }); } };
   (m[id] || (() => viewGames('all')))();
 }
-function gameShell(title, back, inner, sub = '') { view(`${top(back)}<h2>${title}</h2>${sub}${inner}`); bind(); }
+function gameShell(title, back, inner, sub = '') { view(`${topbar(back)}<h2>${title}</h2>${sub}${inner}`); bind(); }
 function gameEnd(back, score, stars, again, msg) {
   confetti(innerWidth / 2, innerHeight / 3, 90); SFX.fan(); if (stars) addStars(stars, back.includes('math') ? 'math' : back.includes('/en') ? 'en' : 'ar', $('#starcount'));
-  view(`${top(back)}<div class="card q"><div class="big">${stars >= 3 ? '🏆' : '🎉'}</div><h2>${msg || 'خلصت اللعبة!'}</h2><p class="prompt">النتيجة: ${dg(score)}</p><div class="stars">${'⭐'.repeat(Math.min(stars, 7)) || '✨'}</div>
+  view(`${topbar(back)}<div class="card q"><div class="big">${stars >= 3 ? '🏆' : '🎉'}</div><h2>${msg || 'خلصت اللعبة!'}</h2><p class="prompt">النتيجة: ${dg(score)}</p><div class="stars">${'⭐'.repeat(Math.min(stars, 7)) || '✨'}</div>
   <button class="btn g" id="again">نلعب تاني</button> <button class="btn alt" data-go="${back}">رجوع</button></div>`);
   bind(); $('#again').onclick = again; say(praiseSeq('ok'));
 }
