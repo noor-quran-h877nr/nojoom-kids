@@ -1,0 +1,62 @@
+name: Test APK on emulator
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/apk-test.yml'
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Download the released APK and write the test script
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download apk -R ${{ github.repository }} -p nojoom-kids.apk
+          cat > emu.sh <<'XEOF'
+          P=com.nojoom.kids
+          adb install -r nojoom-kids.apk
+          adb logcat -c
+          adb shell am start -n $P/.MainActivity
+          sleep 75
+          adb exec-out screencap -p > shot1-online.png
+          adb shell uiautomator dump /sdcard/ui1.xml; adb pull /sdcard/ui1.xml ui1-online.xml
+          echo "--- cache size on device (bytes, WebView CacheStorage)"
+          adb shell "run-as $P du -sk /data/data/$P/app_webview" || true
+          adb shell cmd connectivity airplane-mode enable
+          adb shell svc wifi disable
+          adb shell svc data disable
+          sleep 5
+          adb shell "ping -c 1 -W 3 8.8.8.8" > ping.txt 2>&1 || true
+          adb shell am force-stop $P
+          adb logcat -c
+          adb shell am start -n $P/.MainActivity
+          sleep 25
+          adb exec-out screencap -p > shot2-offline.png
+          adb shell uiautomator dump /sdcard/ui2.xml; adb pull /sdcard/ui2.xml ui2-offline.xml
+          adb logcat -d -s chromium Capacitor Capacitor/Console > log-offline.txt
+          echo done
+          XEOF
+      - name: Run on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash emu.sh
+      - name: Publish test results
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la
+          gh release delete apk-test -y --cleanup-tag || true
+          gh release create apk-test --title "APK emulator test results" --notes "screenshots and logs" shot1-online.png shot2-offline.png ui1-online.xml ui2-offline.xml ping.txt log-offline.txt || true
